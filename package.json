@@ -1,0 +1,16 @@
+{
+  "name": "live-poll",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A live poll: votes and viewer counts update in every open browser over WebSockets.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

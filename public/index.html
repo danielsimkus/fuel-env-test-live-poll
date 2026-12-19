@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Live poll</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; }
+    button { display: block; width: 100%; margin: .4rem 0; padding: .6rem; text-align: left; font-size: 1rem; }
+    #connection.live { color: #1a7f37; } #connection.down { color: #cf222e; }
+  </style>
+</head>
+<body>
+  <h1 id="question">Live poll</h1>
+  <p><span id="connection">Connecting…</span> · <span id="viewers">0</span> watching</p>
+  <div id="options"></div>
+  <p><small>Open this page in two windows: votes appear in both instantly.</small></p>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let socket;
+    function connect() {
+      const scheme = location.protocol === "https:" ? "wss" : "ws";
+      socket = new WebSocket(`${scheme}://${location.host}/ws`);
+      socket.onopen = () => { $("connection").textContent = "Live"; $("connection").className = "live"; };
+      socket.onclose = () => {
+        $("connection").textContent = "Disconnected, retrying…";
+        $("connection").className = "down";
+        setTimeout(connect, 2000);
+      };
+      socket.onmessage = (event) => {
+        const state = JSON.parse(event.data);
+        $("question").textContent = state.question;
+        $("viewers").textContent = state.viewers;
+        $("options").replaceChildren(...Object.entries(state.votes).map(([option, count]) => {
+          const button = document.createElement("button");
+          button.textContent = `${option}: ${count}`;
+          button.onclick = () => socket.send(JSON.stringify({ type: "vote", option }));
+          return button;
+        }));
+      };
+    }
+    connect();
+  </script>
+</body>
+</html>
